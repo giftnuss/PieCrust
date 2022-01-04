@@ -14,29 +14,11 @@ tests/tmp/
 build/piecrust.phar
 build/chef
 
-# Libs files we don't need.
-libs/.composer
-libs/*/*/.hg*
-libs/*/*/.git*
-libs/*/*/.travis.yml
-libs/*/*/bin/
-libs/*/*/ext/
-libs/*/*/doc/
-libs/*/*/docs/
-libs/*/*/example/
-libs/*/*/examples/
-libs/*/*/test/
-libs/*/*/tests/
-libs/*/*/phpunit*
-libs/phpunit/
-libs/bin/phpunit
-
-# Very specific stuff we don't need.
-libs/mikey179/vfsStream/src/test
-libs/symfony/yaml/Symfony/Component/Yaml/Tests
 
 # 
 composer.lock
 phpunit.xml
 cover/
 vendor/
+
+tests/.phpunit.result.cache
