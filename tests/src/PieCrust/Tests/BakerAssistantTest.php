@@ -55,16 +55,16 @@ class BakerAssistantTest extends PieCrustTestCase
 
         $this->assertTrue(is_file($fs->url('kitchen/_counter/foo.html')));
         $this->assertTrue(is_file($fs->url('kitchen/_counter/bar.html')));
-        $this->assertEquals(2, $testAssistant->pagesBaked);
-        $this->assertEquals(0, $testAssistant->pagesSkipped);
+        $this->assertEquals(2, $testAssistant->pagesBaked,"2 pages baked first time");
+        $this->assertEquals(0, $testAssistant->pagesSkipped,"0 pages skipped first time");
 
         $testAssistant->pagesBaked = 0;
         $testAssistant->pagesSkipped = 0;
         clearstatcache();
         $baker->bake();
 
-        $this->assertEquals(0, $testAssistant->pagesBaked);
-        $this->assertEquals(2, $testAssistant->pagesSkipped);
+        $this->assertEquals(0, $testAssistant->pagesBaked,"0 pages baked at second run");
+        $this->assertEquals(2, $testAssistant->pagesSkipped,"2 pages skipped at second run");
     }
 }
 
