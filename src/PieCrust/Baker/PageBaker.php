@@ -208,7 +208,9 @@ class PageBaker
             // Don't rebake if the output seems up-to-date, and
             // the page isn't known to be using posts.
             $bakePathTime = @filemtime($bakePath);
-            if ($bakePathTime !== false && filemtime($page->getPath()) < $bakePathTime)
+            $bakePageTime = @filemtime($page->getPath());
+            $this->logger->debug("Time of page bake: {$bakePageTime}, Time of path bake: {$bakePathTime}");
+            if ($bakePathTime !== false &&  $bakePageTime <= $bakePathTime)
             {
                 // TODO: rebake if the page is using pagination and pages/posts were baked this time.
                 $doBake = false;

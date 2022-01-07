@@ -50,7 +50,7 @@ class BakerAssistantTest extends PieCrustTestCase
         $testAssistant = new TestBakerAssistant('test1');
         $app->pluginLoader->bakerAssistants = array($testAssistant);
 
-        $baker = new PieCrustBaker($app);
+        $baker = new PieCrustBaker($app,['__smart_content' => true]);
         $baker->bake();
 
         $this->assertTrue(is_file($fs->url('kitchen/_counter/foo.html')));
