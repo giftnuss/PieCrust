@@ -42,7 +42,7 @@
         "psr/log": "v1.1.0",
         "apache/log4php": "^2.3",
         "league/commonmark": "^1.4",
-        "ulrichsg/getopt-php": "^3.3.0"
+        "ulrichsg/getopt-php": "^4.0.1"
 
     },
     "require-dev": {
