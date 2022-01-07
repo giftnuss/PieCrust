@@ -9,9 +9,9 @@
             "homepage": "http://ludovic.chabant.com"
         },
         {
-			"name": "Mike Würfel",
-			"homepage": "https://hambacherforst.org"
-		}
+            "name": "Mike Würfel",
+            "homepage": "https://hambacherforst.org"
+        }
     ],
     "repositories": [
         {
@@ -42,14 +42,14 @@
         "psr/log": "v1.1.0",
         "apache/log4php": "^2.3",
         "league/commonmark": "^1.4",
-        "ulrichsg/getopt-php": "^3.3.0",
-        "talesoft/tale-factory": "^0.3"
+        "ulrichsg/getopt-php": "^3.3.0"
 
     },
     "require-dev": {
-		"phpunit/phpunit": "^9.5.0",
-        "mikey179/vfsstream": "v1.6.8"
-	},
+        "phpunit/phpunit": "^9.5.0",
+        "mikey179/vfsstream": "v1.6.8",
+        "spryker/code-sniffer": "^0.17.3"
+    },
     "autoload": {
         "psr-0": {
             "PieCrust": [ "src/", "tests/src/" ]
@@ -57,5 +57,10 @@
     },
     "bin": [
         "piecrust"
-    ]
+    ],
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    }
 }
