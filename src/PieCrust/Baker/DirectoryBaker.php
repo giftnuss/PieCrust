@@ -25,6 +25,7 @@ class DirectoryBaker implements IBaker
     protected $parameters;
 
     protected $bakedFiles;
+
     /**
      * Gets the files' metadata for the last bake.
      */
@@ -58,7 +59,8 @@ class DirectoryBaker implements IBaker
     /**
      * Creates a new instance of DirectoryBaker.
      */
-    public function __construct(IPieCrust $pieCrust, $bakeDir, array $parameters = array(), Logger $log)
+    public function __construct(IPieCrust $pieCrust, $bakeDir,
+                        array $parameters = array())
     {
         $this->pieCrust = $pieCrust;
         $this->tmpDir = $this->pieCrust->isCachingEnabled() ?
