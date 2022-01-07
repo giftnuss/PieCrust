@@ -102,13 +102,13 @@ class PieCrustBaker implements IBaker
 
     private function prepareOutputPath()
     {
-		$pieCrust = $this->pieCrust;
+        $pieCrust = $this->pieCrust;
         $outputDir = $this->getParameterValue('output');
         if(!$outputDir && $pieCrust->getConfig()->hasValue('site/output')){
-			$outputDir = $pieCrust->getConfig()->getValue('site/output');
-		}
+            $outputDir = $pieCrust->getConfig()->getValue('site/output');
+        }
         if(is_string($outputDir)){
-			$this->logger->debug("Setting output directory to '$outputDir'");
+            $this->logger->debug("Setting output directory to '$outputDir'");
             $this->setBakeDir($outputDir);
         }
     }
@@ -199,6 +199,10 @@ class PieCrustBaker implements IBaker
     public function bake()
     {
         $overallStart = microtime(true);
+        // allows calling bake twice
+        if(empty($this->bakeRecord)) {
+            $this->bakeRecord = new TransitionalBakeRecord($this->pieCrust);
+        }
 
         // Pre-bake notification.
         $this->callAssistants('onBakeStart', array($this));
