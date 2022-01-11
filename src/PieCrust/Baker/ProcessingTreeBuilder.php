@@ -9,21 +9,15 @@ use PieCrust\PieCrustException;
 
 /**
  * The builder class for a processing tree.
+ * TODO: fix Logger
  */
 class ProcessingTreeBuilder
 {
     protected $processors;
-    protected $logger;
 
-    public function __construct(array $processors, $logger = null)
+    public function __construct(array $processors)
     {
         $this->processors = $processors;
-
-        if ($logger == null)
-        {
-            $logger = \Log::singleton('null', '', '');
-        }
-        $this->logger = $logger;
     }
 
     public function build($relativeInputFile)
@@ -83,7 +77,7 @@ class ProcessingTreeBuilder
         // Print profiling info.
         $end = microtime(true);
         $buildTime = sprintf('%.1f ms', ($end - $start)*1000.0);
-        $this->logger->debug("Built processing tree for '{$relativeInputFile}' [{$buildTime}]");
+        //$this->logger->debug("Built processing tree for '{$relativeInputFile}' [{$buildTime}]");
 
         return $treeRoot;
     }
