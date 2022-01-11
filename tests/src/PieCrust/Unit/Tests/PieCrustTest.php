@@ -14,10 +14,10 @@ class PieCrustTest extends PieCrustTestCase
 {
     /**
      * @covers PieCrust::__construct
-     * @expectedException PieCrust\PieCrustException
      */
     public function testEmptyArgs()
     {
+        $this->expectException(PieCrustException::class);
         try {
             $piecrust = new PieCrust();
         }
@@ -44,10 +44,10 @@ class PieCrustTest extends PieCrustTestCase
 
     /**
      * @covers PieCrust::addTemplateDir
-     * @expectedException PieCrust\PieCrustException
      */
     public function testMissingTemplateDir()
     {
+        $this->expectException(PieCrustException::class);
         $fs = MockFileSystem::create();
         $app = new PieCrust(array('root' => $fs->url('kitchen')));
 
@@ -57,10 +57,10 @@ class PieCrustTest extends PieCrustTestCase
 
     /**
      * @covers PieCrust::setPagesDir
-     * @expectedException PieCrust\PieCrustException
      */
     public function testMissingPagesDir()
     {
+        $this->expectException(PieCrustException::class);
         $fs = MockFileSystem::create();
         $app = new PieCrust(array('root' => $fs->url('kitchen')));
 
@@ -84,10 +84,10 @@ class PieCrustTest extends PieCrustTestCase
 
     /**
      * @covers PieCrust::setPostsDir
-     * @expectedException PieCrust\PieCrustException
      */
     public function testMissingPostsDir()
     {
+        $this->expectException(PieCrustException::class);
         $fs = MockFileSystem::create();
         $app = new PieCrust(array('root' => $fs->url('kitchen')));
 
