@@ -44,19 +44,45 @@ class Command
     {
         $this->commands = [];
         $this->context = new Context();
-        $this->getopt = new GetOpt();
+        $this->getopt = new GetOpt(null,[
+            // without this subcommands will not work
+            GetOpt::SETTING_STRICT_OPTIONS => false
+        ]);
     }
-
+    
+    private function mapOption($opt)
+    {
+        static $mapping = [null,
+            GetOpt::NO_ARGUMENT,
+            GetOpt::REQUIRED_ARGUMENT,
+            GetOpt::OPTIONAL_ARGUMENT
+        ];
+        return new Option($opt['short'],$opt['long'],$mapping[$opt['type']]);
+    }
+    
+    private function buildOptions($source)
+    {
+        $result = [];
+        foreach($source as $opt) {
+            $result[] = $this->mapOption($opt);
+        }
+        return $result;
+    }
+    
     public function registerCommand($namespace)
     {
         $info = $this->fabricateObject($namespace,'Info');
         $name = $info->getName();
         if(empty($this->commands[$name])) {
             $this->commands[$name] = $namespace;
-
-            $cmd = new \GetOpt\Command($name, function () {
-                echo "ggggg";
-            });
+            $command = $this;
+            $handler = function ($context) use ($command,$namespace) {
+                $action = $command->fabricateObject($namespace,'Action');
+                $action->run($context);
+            };
+            $options = $this->buildOptions($info->getOptions());
+            $cmd = new \GetOpt\Command($name, $handler, $options);
+            $cmd->setShortDescription($info->getBrief());
             $this->getopt->addCommand($cmd);
         }
         else {
@@ -66,28 +92,26 @@ class Command
 
     public function registerOption($opt)
     {
-        $mapping = [null,
-            GetOpt::NO_ARGUMENT,
-            GetOpt::REQUIRED_ARGUMENT,
-            GetOpt::OPTIONAL_ARGUMENT
-        ];
-        $option = new Option($opt['short'],$opt['long'],$mapping[$opt['type']]);
-        $this->getopt->addOption($option);
+        $this->getopt->addOption($this->mapOption($opt));
     }
 
     public function run ($args) {
         $this->getopt->process($args);
+        $command = $this->getopt->getCommand();    
 
-        $command = $this->getopt->getCommand();
         if (!$command) {
+            
+            echo $this->getopt->getHelpText();
+            throw new CommandException("Not a valid command.");
             // no command given - show help?
-        } else {
+        } 
+        else {
             $this->prepareRootdir();
             $this->preparePiecrust();
             $this->prepareContext($command);
             // do something with the command - example:
             $handler = $command->getHandler();
-            $handler();
+            $handler($this->context);
         }
     }
 
@@ -113,11 +137,7 @@ class Command
             $this->context->setOption($opt['long'], $this->getopt->getOption($opt['long']));
         }
         $this->context->setApp($this->piecrust);
-    }
-
-    protected function getOptionObject()
-    {
-        return $this->getopt;
+        $this->context->setGetOpt($this->getopt);
     }
 
     protected function getRootdir()
@@ -145,9 +165,26 @@ class Command
     protected function preparePiecrust()
     {
         $args = array(
-            'root' => $this->getRootdir()
+            'root' => $this->getRootdir(),
+            'cache' => !$this->getopt->getOption('no-cache'),
+            'theme_site' => $this->getopt->getOption('theme')
         );
-
+        $this->piecrust = new PieCrust($args);
+    }
+    
+    /**
+     * Runs piecrust given some command-line arguments.
+     */
+    public function setup()
+    {
+        foreach($this->getOptions() as $opt) {
+            $this->registerOption($opt);
+        }
+        $this->registerCommand('PieCrust\\Command\\Bake');
+        $this->registerCommand('PieCrust\\Command\\Find');
+        $this->registerCommand('PieCrust\\Command\\Prepare');
+        $this->registerCommand('PieCrust\\Command\\PreparePage');
+        $this->registerCommand('PieCrust\\Command\\PreparePost');
     }
 
     /**
@@ -155,58 +192,8 @@ class Command
      */
     public function setupX()
     {
-        foreach($this->getOptions() as $opt) {
-            $this->registerOption($opt);
-        }
-        $this->registerCommand('PieCrust\\Command\\Bake');
 
-/*
-        $this->getopt->process($arguments);
-*/
-        return;
 
-        // Find if whether the `--root` or `--config` parameters were given.
-        $rootDir = null;
-        $isThemeSite = false;
-        $configVariant = null;
-        for ($i = 1; $i < count($userArgv); ++$i) {
-            $arg = $userArgv[$i];
-
-            if (substr($arg, 0, strlen('--root=')) == '--root=') {
-                $rootDir = substr($arg, strlen('--root='));
-
-            }
-            elseif ($arg == '--root') {
-                $rootDir = $userArgv[$i + 1];
-                ++$i;
-            }
-            elseif (substr($arg, 0, strlen('--config=')) == '--config=') {
-                $configVariant = substr($arg, strlen('--config='));
-            }
-            elseif ($arg == '--config') {
-                $configVariant = $userArgv[$i + 1];
-                ++$i;
-            }
-            elseif ($arg == '--theme') {
-                $isThemeSite = true;
-            }
-            else if ($arg[0] != '-') {
-                // End of the global arguments sections. This is
-                // the command name.
-                break;
-            }
-        }
-        if ($rootDir == null) {
-            // No root given. Find it ourselves.
-
-        }
-        else {
-            // The root was given.
-            $rootDir = trim($rootDir, " \"");
-            if (!is_dir($rootDir)) {
-                throw new PieCrustException("The given root directory doesn't exist: " . $rootDir);
-            }
-        }
 
         // Build the appropriate app.
         if ($rootDir == null) {
@@ -310,25 +297,34 @@ class Command
     protected function getOptions()
     {
         return array(
-            array('long' => 'root',
-                  'description' => "The root directory of the website (defaults to the first parent of the current directory that contains a '_content' directory).",
-                  'type' => CommandInfo::REQUIRED_ARGUMENT),
             array('long' => 'config',
                   'description' => "The configuration variant to use for this command.",
-                  'type' => CommandInfo::REQUIRED_ARGUMENT),
-            array('long' => 'theme',
-                  'description' => "Treat a theme like a website.",
-                  'type' => CommandInfo::NO_ARGUMENT),
+                  'type' => CommandInfo::REQUIRED_ARGUMENT
+            ),
             array('long' => 'debug',
                   'description' => "Show debug information.",
-                  'type' => CommandInfo::NO_ARGUMENT),
+                  'type' => CommandInfo::NO_ARGUMENT
+            ),
+            array('long' => 'log',
+                  'description' => "Send log messages to the specified file.",
+                  'type' => CommandInfo::REQUIRED_ARGUMENT
+            ),
             array('long' => 'no-cache',
                   'description' => "When applicable, disable caching.",
-                  'type' => CommandInfo::NO_ARGUMENT),
+                  'type' => CommandInfo::NO_ARGUMENT
+            ),
             array('long' => 'quiet',
                   'description' => "Print only important information.",
-                  'type' => CommandInfo::NO_ARGUMENT)
+                  'type' => CommandInfo::NO_ARGUMENT
+            ),
+            array('long' => 'root',
+                  'description' => "The root directory of the website (defaults to the first parent of the current directory that contains a '_content' directory).",
+                  'type' => CommandInfo::REQUIRED_ARGUMENT
+            ),
+            array('long' => 'theme',
+                  'description' => "Treat a theme like a website.",
+                  'type' => CommandInfo::NO_ARGUMENT
+            )
         );
     }
 }
-
