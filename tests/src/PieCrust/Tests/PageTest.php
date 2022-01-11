@@ -3,6 +3,7 @@
 namespace PieCrust\Tests;
 
 use PieCrust\Page\Page;
+use PieCrust\PieCrustException;
 use PieCrust\Mock\MockFileSystem;
 use PieCrust\Mock\MockPieCrust;
 use PieCrust\Util\PathHelper;
@@ -10,38 +11,30 @@ use PieCrust\Util\PathHelper;
 
 class PageTest extends PieCrustTestCase
 {
-    /**
-     * @expectedException \InvalidArgumentException
-     */
     public function testCreatePageFromNullUri()
     {
+        $this->expectException(\InvalidArgumentException::class);
         $app = new MockPieCrust();
         Page::createFromUri($app, null);
     }
 
-    /**
-     * @expectedException \InvalidArgumentException
-     */
     public function testCreatePageFromNullPath()
     {
+        $this->expectException(\InvalidArgumentException::class);
         $app = new MockPieCrust();
         Page::createFromPath($app, null);
     }
 
-    /**
-     * @expectedException \InvalidArgumentException
-     */
     public function testCreatePageFromInvalidPath()
     {
+        $this->expectException(\InvalidArgumentException::class);
         $app = new MockPieCrust();
         Page::createFromPath($app, 'something/missing.html');
     }
 
-    /**
-     * @expectedException \PieCrust\PieCrustException
-     */
     public function testCreateInvalidPage()
     {
+        $this->expectException(PieCrustException::class);
         $app = MockFileSystem::create()->getApp();
         Page::createFromUri($app, 'something/missing.html');
     }
