@@ -3,6 +3,7 @@
 namespace PieCrust\Tests;
 
 use PieCrust\IPieCrust;
+use PieCrust\PieCrustException;
 use PieCrust\Formatters\IFormatter;
 use PieCrust\Util\Configuration;
 use PieCrust\Util\PieCrustHelper;
@@ -21,11 +22,9 @@ class FormattingTest extends PieCrustTestCase
         $this->assertEquals('Formatted: ### Test Title', $text);
     }
 
-    /**
-     * @expectedException PieCrust\PieCrustException
-     */
     public function testMissingFormatter()
     {
+        $this->expectException(PieCrustException::class);
         $stub = $this->getApp('mock');
         PieCrustHelper::formatText($stub, '### Test Title', 'missing');
     }

@@ -4,6 +4,7 @@ namespace PieCrust\Tests;
 
 use PieCrust\IPage;
 use PieCrust\IPieCrust;
+use PieCrust\PieCrustException;
 use PieCrust\Page\Page;
 use PieCrust\Page\PageConfiguration;
 use PieCrust\Page\Paginator;
@@ -367,11 +368,9 @@ class PaginatorTest extends PieCrustTestCase
         }
     }
 
-    /**
-     * @expectedException PieCrust\PieCrustException
-     */
     public function testLockedPageIterator()
     {
+        $this->expectException(PieCrustException::class);
         $pc = new MockPieCrust();
         $page = new MockPage($pc);
         $paginator = new Paginator($page);
