@@ -120,8 +120,9 @@ class CommandTest extends PieCrustTestCase
     protected function runCommand($fs, $args)
     {
         $chef = new Command();
-        array_splice($args, 0, 0, array('piecrust', '--root="'.$fs->getAppRoot().'"', '--quiet'));
-        $chef->run(count($args), $args);
+        $chef->setup();
+        array_splice($args, 0, 0, array('--root="'.$fs->getAppRoot().'"', '--quiet'));
+        $chef->run($args);
     }
 
     protected function stripLog($log)
