@@ -100,7 +100,6 @@ class Command
         $command = $this->getopt->getCommand();    
 
         if (!$command) {
-            
             echo $this->getopt->getHelpText();
             throw new CommandException("Not a valid command.");
             // no command given - show help?
@@ -129,15 +128,18 @@ class Command
         $commandname = $command->getName();
         $namespace = $this->commands[$commandname];
         $this->context->setCommandname($commandname);
-        $this->context->setNamespace($namespace);
-
-        $info = $this->fabricateObject($namespace,'Info');
-        $options = array_merge($this->getOptions(),$info->getOptions());
-        foreach($options as $opt) {
-            $this->context->setOption($opt['long'], $this->getopt->getOption($opt['long']));
-        }
+        $this->context->setNamespace($namespace);        
         $this->context->setApp($this->piecrust);
         $this->context->setGetOpt($this->getopt);
+        
+        if(class_exists("$namespace\\Data")) {
+            $data = $this->fabricateObject($namespace,'Data');
+            $data->prepareContext($this->context);
+        }
+        else {
+            $data = new CommandData();
+            $data->prepareContext($this->context);
+        }
     }
 
     protected function getRootdir()
