@@ -3,18 +3,50 @@
 namespace PieCrust\Command;
 
 use \Exception;
-use \Console_CommandLine;
-use \Console_CommandLine_Result;
 use PieCrust\IPieCrust;
 use PieCrust\PieCrustException;
-
 
 /*
  * The context for `piecrust` command.
  */
 class Context
 {
+    protected $commandname;
+
+    protected $namespace;
+
+    protected $getopt;
+
+    /**
+     * The PieCrust application object
+     */
     protected $app;
+
+    public function __construct()
+    {
+
+    }
+
+    public function setOption($name,$value)
+    {
+        $this->result[$name] = $value;
+    }
+
+    public function setCommandname($cmd)
+    {
+        $this->commandname = $cmd;
+    }
+
+    public function setNamespace($ns)
+    {
+        $this->namespace = $ns;
+    }
+
+    public function setApp($piecrust)
+    {
+        $this->app = $piecrust;
+    }
+
     /**
      * Gets the PieCrust app related to the command being run.
      */
@@ -22,14 +54,21 @@ class Context
     {
         return $this->app;
     }
+    
+    /**
+     * Set the parsed command line result
+     */
+    public function setGetOpt($getopt)
+    {
+        $this->getopt = $getopt;
+    }
 
-    protected $result;
     /**
      * Returns the parser result.
      */
-    public function getResult()
+    public function getGetOpt()
     {
-        return $this->result;
+        return $this->getopt;
     }
 
     /**
@@ -47,13 +86,6 @@ class Context
     public function isDebuggingEnabled()
     {
         return $this->debuggingEnabled;
-    }
-
-    public function __construct(IPieCrust $pieCrust, Console_CommandLine_Result $result)
-    {
-        $this->app = $pieCrust;
-        $this->result = $result;
-        $this->debuggingEnabled = false;
     }
 }
 
