@@ -153,11 +153,8 @@ class PieCrust implements IPieCrust
      */
     public function getPostsDir()
     {
-        if ($this->postsDir === null)
-        {
+        if ($this->postsDir === null) {
             $this->postsDir = $this->rootDir . PieCrustDefaults::CONTENT_POSTS_DIR;
-            if (!is_dir($this->postsDir))
-                $this->postsDir = false;
         }
         return $this->postsDir;
     }
