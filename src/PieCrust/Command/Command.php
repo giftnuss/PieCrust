@@ -329,4 +329,12 @@ class Command
             )
         );
     }
+    
+    /**
+     * This method is currently only used for easy testing.
+     */
+    public function getContext()
+    {
+        return $this->context;
+    }
 }
