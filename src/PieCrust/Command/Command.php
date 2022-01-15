@@ -36,11 +36,21 @@ class Command
      * The command context
      */
     protected $context;
-
+    
+    /**
+     * Stores registered Options to duplicate setup.
+     */
+    protected $registeredOption = [];
+    
+    /**
+     * Stores registered Commands to duplicate setup.
+     */
+    protected $registeredCommands = [];
+    
     /**
      * Builds a new instance of piecrust command.
      */
-    public function __construct()
+    public function __construct($prototype = null)
     {
         $this->commands = [];
         $this->context = new Context();
@@ -48,6 +58,21 @@ class Command
             // without this subcommands will not work
             GetOpt::SETTING_STRICT_OPTIONS => false
         ]);
+        
+        // Copy setup
+        if($prototype instanceof self) {
+            $this->duplicate($prototype->registeredOptions, $prototype->registeredCommands);
+        }
+    }
+    
+    protected function duplicate($options,$commands)
+    {
+        foreach($options as $opt) {
+            $this->registerOption($opt);
+        }
+        foreach($commands as $namespace) {
+            $this->registerCommand($namespace);
+        }
     }
     
     private function mapOption($opt)
@@ -71,6 +96,8 @@ class Command
     
     public function registerCommand($namespace)
     {
+        $this->registeredCommands[] = $namespace;
+        
         $info = $this->fabricateObject($namespace,'Info');
         $name = $info->getName();
         if(empty($this->commands[$name])) {
@@ -92,6 +119,8 @@ class Command
 
     public function registerOption($opt)
     {
+        $this->registeredOption[] = $opt;
+        
         $this->getopt->addOption($this->mapOption($opt));
     }
 
@@ -127,6 +156,7 @@ class Command
     {
         $commandname = $command->getName();
         $namespace = $this->commands[$commandname];
+        $this->context->setCommand($this);
         $this->context->setCommandname($commandname);
         $this->context->setNamespace($namespace);        
         $this->context->setApp($this->piecrust);
@@ -173,43 +203,12 @@ class Command
         );
         $this->piecrust = new PieCrust($args);
     }
-    
-    /**
-     * Runs piecrust given some command-line arguments.
-     */
-    public function setup()
-    {
-        foreach($this->getOptions() as $opt) {
-            $this->registerOption($opt);
-        }
-        $this->registerCommand('PieCrust\\Command\\Bake');
-        $this->registerCommand('PieCrust\\Command\\Find');
-        $this->registerCommand('PieCrust\\Command\\Prepare');
-        $this->registerCommand('PieCrust\\Command\\PreparePage');
-        $this->registerCommand('PieCrust\\Command\\PreparePost');
-    }
 
     /**
      * Runs piecrust given some command-line arguments.
      */
     public function setupX()
     {
-
-
-
-        // Build the appropriate app.
-        if ($rootDir == null) {
-            throw new PieCrustException("There was no root dir given.");
-        }
-        else {
-            $environment = new Environment();
-            $pieCrust = new PieCrust(array(
-                'root' => $rootDir,
-                'cache' => !in_array('--no-cache', $userArgv),
-                'environment' => $environment,
-                'theme_site' => $isThemeSite
-            ));
-        }
 
         // Pre-load the correct config variant if any was specified.
         if ($configVariant != null) {
@@ -294,40 +293,6 @@ class Command
                 }
             }
         }
-    }
-
-    protected function getOptions()
-    {
-        return array(
-            array('long' => 'config',
-                  'description' => "The configuration variant to use for this command.",
-                  'type' => CommandInfo::REQUIRED_ARGUMENT
-            ),
-            array('long' => 'debug',
-                  'description' => "Show debug information.",
-                  'type' => CommandInfo::NO_ARGUMENT
-            ),
-            array('long' => 'log',
-                  'description' => "Send log messages to the specified file.",
-                  'type' => CommandInfo::REQUIRED_ARGUMENT
-            ),
-            array('long' => 'no-cache',
-                  'description' => "When applicable, disable caching.",
-                  'type' => CommandInfo::NO_ARGUMENT
-            ),
-            array('long' => 'quiet',
-                  'description' => "Print only important information.",
-                  'type' => CommandInfo::NO_ARGUMENT
-            ),
-            array('long' => 'root',
-                  'description' => "The root directory of the website (defaults to the first parent of the current directory that contains a '_content' directory).",
-                  'type' => CommandInfo::REQUIRED_ARGUMENT
-            ),
-            array('long' => 'theme',
-                  'description' => "Treat a theme like a website.",
-                  'type' => CommandInfo::NO_ARGUMENT
-            )
-        );
     }
     
     /**
