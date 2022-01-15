@@ -29,7 +29,11 @@ class Application
             $this->registerOption($opt);
         }
         $this->registerCommand('PieCrust\\Command\\Bake');
+        $this->registerCommand('PieCrust\\Command\\Find');
         $this->registerCommand('PieCrust\\Command\\Prepare');
+        $this->registerCommand('PieCrust\\Command\\PreparePage');
+        $this->registerCommand('PieCrust\\Command\\PreparePost');
+
     }
 
     public function registerOption($opt)
