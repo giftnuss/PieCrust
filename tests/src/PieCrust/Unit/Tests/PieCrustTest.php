@@ -93,5 +93,17 @@ class PieCrustTest extends PieCrustTestCase
 
         $app->setPostsDir($fs->url('kitchen/xxxxx'));
     }
+    
+    
+    /**
+     * @covers PieCrust::setPostsDir
+     */
+    public function testGetPostsDir()
+    {
+        $fs = MockFileSystem::create();
+        $app = new PieCrust(array('root' => $fs->url('kitchen')));
+        mkdir($app->getPostsDir());
+        $this->assertTrue(is_dir($app->getPostsDir()));         
+    }
 }
 
