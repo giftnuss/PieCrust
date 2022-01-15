@@ -445,6 +445,7 @@ class DirectoryBakerTest extends PieCrustTestCase
         $baker = new DirectoryBaker($app, $bakeDir);
         $baker->bake();
 
+        $this->assertFileExists($fs->url('kitchen/_content/normal-styles.css'));
         $this->assertFileEquals(
             $fs->url('kitchen/_content/normal-styles.css'),
             $fs->url('kitchen/_counter/normal-styles.css')
@@ -474,7 +475,7 @@ class DirectoryBakerTest extends PieCrustTestCase
             $fs->url('kitchen/_counter/normal-styles.css')
         );
         $this->assertFileEquals(
-            $fs->url('kitchen/extra-styles.css'),
+            $fs->url('kitchen/_content/extra-styles.css'),
             $fs->url('kitchen/_counter/extra-styles.css')
         );
 

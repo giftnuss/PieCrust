@@ -6,8 +6,6 @@ use PieCrust\Command\CommandInfo;
 
 class Info extends CommandInfo
 {
-    protected $log;
-
     public function getName()
     {
         return 'find';

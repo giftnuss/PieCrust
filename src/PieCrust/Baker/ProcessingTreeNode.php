@@ -85,10 +85,8 @@ class ProcessingTreeNode
     {
         $this->state = $state;
 
-        if ($recursive)
-        {
-            foreach ($this->outputs as $output)
-            {
+        if ($recursive) {
+            foreach ($this->outputs as $output) {
                 $output->setState($state, true);
             }
         }
@@ -112,17 +110,13 @@ class ProcessingTreeNode
      */
     public function getLeaves()
     {
-        if ($this->isLeaf())
-        {
+        if ($this->isLeaf()) {
             return array($this);
         }
-        else
-        {
+        else {
             $leaves = array();
-            foreach ($this->outputs as $output)
-            {
-                foreach ($output->getLeaves() as $leaf)
-                {
+            foreach ($this->outputs as $output) {
+                foreach ($output->getLeaves() as $leaf) {
                     $leaves[] = $leaf;
                 }
             }

@@ -395,11 +395,9 @@ class PieCrustBaker implements IBaker
     protected function bakePosts()
     {
         $blogKeys = $this->pieCrust->getConfig()->getValue('site/blogs');
-        foreach ($blogKeys as $blogKey)
-        {
+        foreach ($blogKeys as $blogKey) {
             $posts = PageHelper::getPosts($this->pieCrust, $blogKey);
-            foreach ($posts as $post)
-            {
+            foreach ($posts as $post) {
                 $this->bakePost($post);
             }
         }

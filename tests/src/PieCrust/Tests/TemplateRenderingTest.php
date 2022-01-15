@@ -76,6 +76,7 @@ class TemplateRenderingTest extends PieCrustTestCase
     public function testOverrideTemplate()
     {
         $fs = MockFileSystem::create()
+            ->withDir('kitchen/_content/posts/')
             ->withConfig(array(
                 'site' => array(
                     'templates_dirs' => '_content/override'

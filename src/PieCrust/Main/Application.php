@@ -3,6 +3,7 @@
 namespace PieCrust\Main;
 
 use PieCrust\Command\Command;
+use PieCrust\Command\CommandInfo;
 
 /**
  * The piecrust command line application.
@@ -48,11 +49,6 @@ class Application
     {
         $this->command->registerCommand($namespace);
     }
-    
-    public function getCommand()
-    {
-        return $this->command;
-    }
 
     public function run ($args)
     {
@@ -62,25 +58,34 @@ class Application
     protected function getOptions()
     {
         return array(
-            array('long' => 'root',
-                  'description' => "The root directory of the website (defaults to the first parent of the current directory that contains a '_content' directory).",
-                  'type' => CommandInfo::REQUIRED_ARGUMENT),
             array('long' => 'config',
                   'description' => "The configuration variant to use for this command.",
-                  'type' => CommandInfo::REQUIRED_ARGUMENT),
-            array('long' => 'theme',
-                  'description' => "Treat a theme like a website.",
-                  'type' => CommandInfo::NO_ARGUMENT),
+                  'type' => CommandInfo::REQUIRED_ARGUMENT
+            ),
             array('long' => 'debug',
                   'description' => "Show debug information.",
-                  'type' => CommandInfo::NO_ARGUMENT),
+                  'type' => CommandInfo::NO_ARGUMENT
+            ),
+            array('long' => 'log',
+                  'description' => "Send log messages to the specified file.",
+                  'type' => CommandInfo::REQUIRED_ARGUMENT
+            ),
             array('long' => 'no-cache',
                   'description' => "When applicable, disable caching.",
-                  'type' => CommandInfo::NO_ARGUMENT),
+                  'type' => CommandInfo::NO_ARGUMENT
+            ),
             array('long' => 'quiet',
                   'description' => "Print only important information.",
-                  'type' => CommandInfo::NO_ARGUMENT)
+                  'type' => CommandInfo::NO_ARGUMENT
+            ),
+            array('long' => 'root',
+                  'description' => "The root directory of the website (defaults to the first parent of the current directory that contains a '_content' directory).",
+                  'type' => CommandInfo::REQUIRED_ARGUMENT
+            ),
+            array('long' => 'theme',
+                  'description' => "Treat a theme like a website.",
+                  'type' => CommandInfo::NO_ARGUMENT
+            )
         );
     }
 }
-

@@ -125,8 +125,7 @@ class DirectoryBaker implements IBaker
         );
 
         $this->bakedFiles = array();
-        if ($path == null)
-        {
+        if ($path == null) {
             // Bake everything (root directory and special mount points).
             $this->getLog()->debug("Initiating bake on: {$this->pieCrust->getRootDir()}");
             $this->bakeDirectory(
@@ -135,34 +134,28 @@ class DirectoryBaker implements IBaker
                 $this->pieCrust->getRootDir(),
                 $this->rootDirLength
             );
-            foreach ($this->parameters['mounts'] as $name => $dir)
-            {
-                $this->getLog()->debug("Initiating bake on: {$dir}");
+            foreach ($this->parameters['mounts'] as $name => $dir) {
+                $this->getLog()->debug("Initiating bake on mount: {$name} => {$dir}");
                 $this->bakeDirectory($dir, 0, $dir, $this->mountDirLengths[$name]);
             }
         }
-        else
-        {
+        else {
             // Find if this path belongs to a special mount point.
             $rootDir = $this->pieCrust->getRootDir();
             $rootDirLength = $this->rootDirLength;
-            foreach ($this->parameters['mounts'] as $name => $dir)
-            {
-                if (substr($path, 0, $this->mountDirLengths[$name]) == $dir)
-                {
+            foreach ($this->parameters['mounts'] as $name => $dir) {
+                if (substr($path, 0, $this->mountDirLengths[$name]) == $dir) {
                     $rootDir = $dir;
                     $rootDirLength = $this->mountDirLengths[$name];
                     break;
                 }
             }
 
-            if (is_dir($path))
-            {
+            if (is_dir($path)) {
                 $this->getLog()->debug("Initiating bake on: {$rootDir}");
                 $this->bakeDirectory($path, 0, $rootDir, $rootDirLength);
             }
-            else if (is_file($path))
-            {
+            else if (is_file($path)) {
                 $this->getLog()->debug("Initiating bake on: {$rootDir}");
                 $this->bakeFile($path, $rootDir, $rootDirLength);
             }
@@ -177,52 +170,44 @@ class DirectoryBaker implements IBaker
     protected function bakeDirectory($currentDir, $level, $rootDir, $rootDirLength)
     {
         $it = new \FilesystemIterator($currentDir);
-        foreach ($it as $i)
-        {
+        foreach ($it as $i) {
             // Figure out the root-relative path.
             $absolute = str_replace('\\', '/', $i->getPathname());
             $relative = substr($absolute, $rootDirLength);
 
             // See if we need to skip this file/directory.
             $shouldSkip = false;
-            foreach ($this->parameters['skip_patterns'] as $p)
-            {
-                if (preg_match($p, $relative))
-                {
+            foreach ($this->parameters['skip_patterns'] as $p) {
+                if (preg_match($p, $relative)) {
                     $shouldSkip = true;
                     break;
                 }
             }
-            if ($shouldSkip)
-            {
+            if ($shouldSkip) {
                 $this->getLog()->debug("Skipping '$relative' [skip_patterns]");
                 continue;
             }
 
-            if ($i->isDir())
-            {
+            if ($i->isDir()) {
                 // Current path is a directory... recurse into it, unless it's
                 // actually the directory we're baking *into* (which would cause
                 // an infinite loop and lots of files being created!).
                 $normalizedAbsolute = rtrim($absolute, '/') . '/';
                 $normalizedRelative = rtrim($relative, '/') . '/';
                 if ($normalizedRelative == $this->bakeDir ||
-                    $normalizedAbsolute == $this->bakeDir)
-                {
+                    $normalizedAbsolute == $this->bakeDir) {
                     continue;
                 }
 
                 $destination = $this->bakeDir . $relative;
-                if (!is_dir($destination))
-                {
+                if (!is_dir($destination)) {
                     if (@mkdir($destination, 0777, true) === false) {
                         throw new PieCrustException("Can't create directory: " . $destination);
                     }
                 }
                 $this->bakeDirectory($absolute, $level + 1, $rootDir, $rootDirLength);
             }
-            else if ($i->isFile())
-            {
+            else if ($i->isFile()) {
                 $this->bakeFile($absolute, $rootDir, $rootDirLength);
             }
         }
@@ -297,8 +282,7 @@ class DirectoryBaker implements IBaker
                 }
             }
         }
-        if ($forceBake)
-        {
+        if ($forceBake) {
             $treeRoot->setState(ProcessingTreeNode::STATE_DIRTY, true);
         }
 
@@ -309,8 +293,7 @@ class DirectoryBaker implements IBaker
             $this->bakeDir,
             $this->getLog()
         );
-        if ($runner->bakeSubTree($treeRoot))
-        {
+        if ($runner->bakeSubTree($treeRoot)) {
             $this->bakedFiles[$path]['was_baked'] = true;
             $this->getLog()->info(PieCrustBaker::formatTimed($start, $relative));
         }

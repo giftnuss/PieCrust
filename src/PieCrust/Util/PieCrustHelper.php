@@ -9,7 +9,6 @@ use PieCrust\PieCrustException;
 use PieCrust\Util\PathHelper;
 use PieCrust\Util\UriBuilder;
 
-
 /**
  * A class that provides utility functions for a PieCrust app.
  */
@@ -48,8 +47,9 @@ class PieCrustHelper
      */
     public static function formatText(IPieCrust $pieCrust, $text, $format = null)
     {
-        if (!$format)
+        if (!$format) {
             $format = $pieCrust->getConfig()->getValueUnchecked('site/default_format');
+        }
         
         $unformatted = true;
         $formattedText = $text;
@@ -66,8 +66,9 @@ class PieCrustHelper
                     $gotExclusiveFormatter = true;
             }
         }
-        if (!$gotExclusiveFormatter)
+        if (!$gotExclusiveFormatter) {
             throw new PieCrustException("Unknown page format: " . $format);
+        }
         return $formattedText;
     }
     

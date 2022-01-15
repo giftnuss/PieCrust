@@ -10,26 +10,63 @@ use PieCrust\PieCrustException;
  * The context for `piecrust` command.
  */
 class Context
-{
+{    
+    /**
+     * The PieCrust application object
+     */
+    protected $app;
+    
+    /**
+     * The PieCrust\Command\Command instance
+     */
+    protected $command;
+
     protected $commandname;
 
     protected $namespace;
 
     protected $getopt;
-
-    /**
-     * The PieCrust application object
-     */
-    protected $app;
+    
+    protected $debuggingEnabled = false;
+    
+    protected $data = []; 
 
     public function __construct()
     {
 
     }
-
-    public function setOption($name,$value)
+    
+    public function setCommand(Command $cmd)
     {
-        $this->result[$name] = $value;
+        $this->command = $cmd;
+    }
+    
+    public function getCommand()
+    {
+        return $this->command;
+    }
+
+    public function setData($data)
+    {
+        $this->data = $data;
+    }
+    
+    public function getData()
+    {
+        return $this->data;
+    }
+    
+    public function get($key)
+    {
+        if(array_key_exists($key, $this->data)) {
+            return $this->data[$key];
+        }
+        throw new CommandException("There is no data for '$key' defined.");
+    }
+    
+    public function set($key,$value)
+    {
+        $this->data[$key] = $value;
     }
 
     public function setCommandname($cmd)
@@ -79,7 +116,6 @@ class Context
         return $this->getApp()->getEnvironment()->getLog();
     }
 
-    protected $debuggingEnabled;
     /**
      * Returns whether the command should print debug messages.
      */

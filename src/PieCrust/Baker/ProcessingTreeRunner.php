@@ -2,6 +2,8 @@
 
 namespace PieCrust\Baker;
 
+
+use PieCrust\Log\Logger;
 use PieCrust\PieCrustException;
 use PieCrust\Util\PathHelper;
 
@@ -19,16 +21,11 @@ class ProcessingTreeRunner
     /**
      * Creates a new instance of the runner.
      */
-    public function __construct($rootDir, $tmpDir, $outDir, $logger = null)
+    public function __construct($rootDir, $tmpDir, $outDir, Logger $logger)
     {
         $this->rootDir = $rootDir;
         $this->tmpDir = $tmpDir;
         $this->outDir = $outDir;
-
-        if ($logger == null)
-        {
-            $logger = \Log::singleton('null', '', '');
-        }
         $this->logger = $logger;
     }
 
@@ -39,14 +36,12 @@ class ProcessingTreeRunner
     {
         $didBake = false;
         $walkStack = array($root);
-        while (count($walkStack) > 0)
-        {
+        while (count($walkStack) > 0) {
             $curNode = array_pop($walkStack);
 
             // Make sure we have a processor.
             $processor = $curNode->getProcessor();
-            if (!$processor)
-            {
+            if (!$processor) {
                 $this->logger->err("Can't find processor for: {$curNode->getPath()}");
                 continue;
             }
@@ -65,10 +60,8 @@ class ProcessingTreeRunner
                 // nodes on the stack (unless they're leaves in the tree,
                 // which means they don't themselves have anything to
                 // produce).
-                if ($didBakeThisNode)
-                {
-                    foreach ($curNode->getOutputs() as $out)
-                    {
+                if ($didBakeThisNode) {
+                    foreach ($curNode->getOutputs() as $out) {
                         if (!$out->isLeaf())
                             array_push($walkStack, $out);
                     }
@@ -80,8 +73,7 @@ class ProcessingTreeRunner
                 // the rest of the tree, in case the user tempered
                 // with the cache or output folders.
                 $this->printProcessingTreeNode($curNode, "[clean]", false);
-                foreach ($curNode->getOutputs() as $out)
-                {
+                foreach ($curNode->getOutputs() as $out) {
                     if (!$out->isLeaf())
                         array_push($walkStack, $out);
                 }
@@ -262,10 +254,12 @@ class ProcessingTreeRunner
     protected function getNodeRootDir($node)
     {
         $dir = $this->tmpDir . $node->getLevel() . '/';
-        if ($node->getLevel() == 0)
+        if ($node->getLevel() == 0) {
             $dir = $this->rootDir;
-        else if ($node->isLeaf())
+        }
+        else if ($node->isLeaf()) {
             $dir = $this->outDir;
+        }
         return $dir;
     }
 }

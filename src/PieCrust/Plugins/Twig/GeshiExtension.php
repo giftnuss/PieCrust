@@ -9,7 +9,6 @@ class GeshiExtension extends AbstractExtension
     public function __construct()
     {
         class_exists('\\Geshi');
-        //parent::__construct(); // it is an abstract class
     }
 
     public function getName()

@@ -22,6 +22,7 @@ class CommandTest extends PieCrustTestCase
     {
         $this->assertClassHasAttribute('commands', 'Piecrust\\Command\\Command');
         $this->assertClassHasAttribute('context', 'Piecrust\\Command\\Command');
+        $this->assertClassHasAttribute('data', 'Piecrust\\Command\\Command');
         $this->assertClassHasAttribute('piecrust', 'Piecrust\\Command\\Command');
         $this->assertClassHasAttribute('rootdir', 'Piecrust\\Command\\Command');
     }

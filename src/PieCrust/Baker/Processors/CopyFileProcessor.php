@@ -22,6 +22,7 @@ class CopyFileProcessor extends BaseProcessor implements IProcessor
 
     public function initialize(IPieCrust $pieCrust)
     {
+        parent::initialize($pieCrust);
         $this->rootDirLength = strlen($pieCrust->getRootDir());
     }
 
@@ -30,28 +31,9 @@ class CopyFileProcessor extends BaseProcessor implements IProcessor
         return IProcessor::PRIORITY_LOW;
     }
 
-    public function onBakeStart(IBaker $baker)
-    {
-    }
-
     public function supportsExtension($extension)
     {
         return true;
-    }
-
-    public function isBypassingStructuredProcessing()
-    {
-        return false;
-    }
-
-    public function isDelegatingDependencyCheck()
-    {
-        return true;
-    }
-
-    public function getDependencies($path)
-    {
-        return null;
     }
 
     public function getOutputFilenames($filename)
@@ -62,12 +44,10 @@ class CopyFileProcessor extends BaseProcessor implements IProcessor
     public function process($inputPath, $outputDir)
     {
         $outputPath = $outputDir . basename($inputPath);
-        if (@copy($inputPath, $outputPath) == false)
+        $this->getLog()->debug("copy '{$inputPath}' to '{$outputPath}");
+        if (@copy($inputPath, $outputPath) === false) {
             throw new PieCrustException("Can't copy '{$inputPath}' to '{$outputPath}'.");
+        }
         return true;
-    }
-
-    public function onBakeEnd()
-    {
     }
 }

@@ -14,20 +14,7 @@
         }
     ],
     "repositories": [
-        {
-            "type": "package",
-            "package": {
-                "name": "geshi/geshi",
-                "version": "1.0.8.11",
-                "dist": {
-                    "url":  "https://sourceforge.net/projects/geshi/files/geshi/GeSHi%201.0.8.11/GeSHi-1.0.8.11.zip/download",
-                    "type": "zip"
-                },
-                "autoload": {
-                    "classmap": [ "geshi.php" ]
-                }
-            }
-        }
+    
     ],
     "require": {
         "php": ">= 7.1.0",
@@ -35,7 +22,6 @@
         "symfony/translation": "~v3.4.12",
         "twig/twig": "~v1.42.5",
         "mustache/mustache": "~2",
-        "geshi/geshi": "1.0.*",
         "marcusschwarz/lesserphp": "^0.6.0",
         "netcarver/textile": "~v3.5.1",
         "bolt80/stupidhttp": "v0.2.0",
@@ -43,8 +29,8 @@
         "apache/log4php": "^2.3",
         "league/commonmark": "^1.4",
         "ulrichsg/getopt-php": "^4.0.1",
-        "michelf/php-smartypants": "^1.8.1"
-
+        "michelf/php-smartypants": "^1.8.1",
+        "geshi/geshi": "^1.0.9"
 
     },
     "require-dev": {

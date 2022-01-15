@@ -24,6 +24,7 @@ class LessTest extends PieCrustTestCase
     {
         $fs = MockFileSystem::create(true, true)
             ->withTemplate('default', '{{content|raw}}')
+            ->withDir('kitchen/_content/posts')
             ->withAsset('screen.less', <<<EOD
 @red: #ff0000;
 .foo {
@@ -42,8 +43,7 @@ EOD
             $returnCode = 0;
             //TODO: this may output stuff to `stderr`...
             @exec('lessc --help', $temp, $returnCode);
-            if ($returnCode != 0)
-            {
+            if ($returnCode != 0) {
                 $this->markTestIncomplete("`lessc` doesn't seem to be available. Skipping test.");
                 return;
             }
