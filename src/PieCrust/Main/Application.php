@@ -34,6 +34,7 @@ class Application
         }
         $this->registerCommand('PieCrust\\Command\\Bake');
         $this->registerCommand('PieCrust\\Command\\Find');
+        $this->registerCommand('PieCrust\\Command\\Init');
         $this->registerCommand('PieCrust\\Command\\Prepare');
         $this->registerCommand('PieCrust\\Command\\PreparePage');
         $this->registerCommand('PieCrust\\Command\\PreparePost');

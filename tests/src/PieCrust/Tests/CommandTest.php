@@ -89,7 +89,7 @@ class CommandTest extends PieCrustTestCase
     /**
      * @dataProvider findDataProvider
      */
-    public function XtestFind($what, $expected)
+    public function testFind($what, $expected)
     {
         $fs = MockFileSystem::create()
             ->withDir('kitchen/_content/posts/')

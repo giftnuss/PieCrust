@@ -61,12 +61,12 @@ class BakeCommand extends Command
 
         // Set-up the app and the baker.
         $bakerParameters = array(
-            'smart' => !$result->command->options['force'],
-            'clean_cache' => $result->command->options['force'],
-            'config_variant' => $result->command->options['config_variant']
+            'smart' => !$context->get('force'),
+            'clean_cache' => $context->get('force'),
+            'config_variant' => $context->get('config_variant')
         );
-        if( $result->command->options['output']){
-            $bakerParameters['output'] =  $result->command->options['output'];
+        if( $context->get('output')){
+            $bakerParameters['output'] =  $context->get('output');
         }
         $baker = new PieCrustBaker($pieCrust, $bakerParameters);
 
