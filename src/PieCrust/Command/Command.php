@@ -129,8 +129,8 @@ class Command
         $command = $this->getopt->getCommand();    
 
         if (!$command) {
-            echo $this->getopt->getHelpText();
-            throw new CommandException("Not a valid command.");
+            throw new CommandException("Not a valid command.\n\n" .
+                $this->getopt->getHelpText());
             // no command given - show help?
         } 
         else {

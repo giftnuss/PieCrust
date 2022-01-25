@@ -2,6 +2,7 @@
 
 namespace PieCrust\Tests;
 
+use PieCrust\Command\CommandException;
 use PieCrust\Main\Application;
 use PieCrust\Mock\MockFileSystem;
 
@@ -122,6 +123,40 @@ class CommandTest extends PieCrustTestCase
         $actual = file_get_contents($logFile);
         $actual = $this->stripLog($actual);
         $this->assertEquals($expected, $actual);
+    }
+    
+    public function testUnknownCommand()
+    {
+        $this->expectException(CommandException::class);
+        $this->expectExceptionMessageMatches('/^Not a valid command\..*/');
+        $chef = new Application();
+        $chef->run(['UNknown']);
+    }
+    
+    public function testPlainHelp()
+    {
+        $_SERVER['argv'][0] = 'piecrust';
+        $expect = <<<__EOT__
+Usage: piecrust <command> [options] [operands]
+
+Commands:
+  bake          Bakes your PieCrust website into
+                a bunch of static HTML files.
+  find          Find all pages, posts and
+                templates in the website, with
+                optional filtering features.
+  help          Display command help.
+  init          Creates a new empty PieCrust
+                website.
+  prepare       Helps with the creation of
+                content in the website.
+  prepare-page  Creates a page.
+  prepare-post  Prepare a new post.
+__EOT__;
+
+        $this->expectOutputString($expect);
+        $chef = new Application();
+        $chef->run(['help']);
     }
 
     protected function runCommand($fs, $args)
