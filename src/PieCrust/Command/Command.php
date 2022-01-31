@@ -82,7 +82,11 @@ class Command
             GetOpt::REQUIRED_ARGUMENT,
             GetOpt::OPTIONAL_ARGUMENT
         ];
-        return new Option($opt['short'],$opt['long'],$mapping[$opt['type']]);
+        $option = new Option($opt['short'],$opt['long'],$mapping[$opt['type']]);
+        if(array_key_exists('default',$opt)) {
+            $option->setDefaultValue($opt['default']);
+        }
+        return $option;
     }
     
     private function buildOptions($source)
