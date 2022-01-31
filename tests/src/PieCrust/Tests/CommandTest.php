@@ -135,21 +135,19 @@ class CommandTest extends PieCrustTestCase
     
     public function testPlainHelp()
     {
+        define('COLUMNS','70');
         $_SERVER['argv'][0] = 'piecrust';
         $expect = <<<__EOT__
 Usage: piecrust <command> [options] [operands]
 
 Commands:
-  bake          Bakes your PieCrust website into
-                a bunch of static HTML files.
-  find          Find all pages, posts and
-                templates in the website, with
-                optional filtering features.
+  bake          Bakes your PieCrust website into a bunch of static
+                HTML files.
+  find          Find all pages, posts and templates in the website,
+                with optional filtering features.
   help          Display command help.
-  init          Creates a new empty PieCrust
-                website.
-  prepare       Helps with the creation of
-                content in the website.
+  init          Creates a new empty PieCrust website.
+  prepare       Helps with the creation of content in the website.
   prepare-page  Creates a page.
   prepare-post  Prepare a new post.
 __EOT__;
