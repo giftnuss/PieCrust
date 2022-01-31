@@ -22,25 +22,9 @@ class CommandTest extends PieCrustTestCase
     {
         $this->assertClassHasAttribute('commands', 'Piecrust\\Command\\Command');
         $this->assertClassHasAttribute('context', 'Piecrust\\Command\\Command');
-        $this->assertClassHasAttribute('data', 'Piecrust\\Command\\Command');
         $this->assertClassHasAttribute('piecrust', 'Piecrust\\Command\\Command');
         $this->assertClassHasAttribute('rootdir', 'Piecrust\\Command\\Command');
-    }
-    
-    /**
-     * @covers Piecrust\Command\Command::setup
-     */
-    public function testSetup()
-    {
-        $command = new Command();
-        $command->setup();
-        
-        $reflection = new ReflectionClass(\PieCrust\Command\Command::class);
-        $commandsprop = $reflection->getProperty('commands');
-        $commandsprop->setAccessible(true);
-        
-        $commands = $commandsprop->getValue($command);
-        $this->assertContainsOnly('string', $commands);
-        $this->assertCount(3, $commands);
+        $this->assertClassHasAttribute('registeredOption', 'Piecrust\\Command\\Command');
+        $this->assertClassHasAttribute('registeredCommands', 'Piecrust\\Command\\Command');
     }
 }
